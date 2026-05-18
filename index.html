@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E‑JUST Student Guide | Sign up</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800;14..32,900&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #fef9f0; }
+        .glass-card { background: rgba(255,255,255,0.2); backdrop-filter: blur(12px); border-radius: 2rem; border: 1px solid rgba(139,0,0,0.3); }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        .chat-widget{position:fixed;bottom:24px;right:24px;z-index:1000;font-family:'Inter',sans-serif;}
+        .chat-toggle{background:#8B0000;width:56px;height:56px;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,0.2);transition:0.2s;color:white;font-size:28px;}
+        .chat-toggle:hover{transform:scale(1.1);background:#000;}
+        .chat-panel{position:absolute;bottom:75px;right:0;width:340px;background:rgba(255,255,255,0.98);backdrop-filter:blur(8px);border-radius:28px;box-shadow:0 20px 35px rgba(0,0,0,0.2);display:none;flex-direction:column;border:1px solid #8B0000;overflow:hidden;}
+        .chat-header{background:#8B0000;color:white;padding:14px 18px;font-weight:800;}
+        .chat-messages{height:300px;overflow-y:auto;padding:14px;background:#faf6f0;font-size:14px;}
+        .chat-input-area{display:flex;border-top:1px solid #e2e8f0;}
+        .chat-input-area input{flex:1;padding:14px;border:none;outline:none;background:white;}
+        .chat-input-area button{background:#8B0000;color:white;border:none;padding:0 20px;font-weight:bold;cursor:pointer;}
+        .message{margin-bottom:12px;}.user-msg{text-align:right;color:#2563eb;font-weight:500;}.bot-msg{text-align:left;background:#e5e7eb;display:inline-block;padding:8px 14px;border-radius:24px;max-width:85%;}
+    </style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 to-red-50">
+    <header class="bg-white/80 backdrop-blur-md border-b-2 border-red-900 px-6 py-3 flex justify-between items-center shadow-md">
+        <div class="flex items-center gap-4">
+            <img src="logo.jpg" alt="Logo" class="h-12 rounded-full border-2 border-red-900">
+            <span class="text-red-900 font-black text-2xl tracking-tighter">STUDENTS GUIDE</span>
+        </div>
+    </header>
+
+    <main class="flex min-h-[calc(100vh-80px)] items-center justify-center p-6">
+        <div class="flex flex-col md:flex-row w-full max-w-5xl bg-white/40 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden border border-white/50">
+            <div class="w-full md:w-1/2 bg-[#8B0000] p-12 flex flex-col justify-center items-center text-white text-center">
+                <div class="animate-float">
+                    <h1 class="text-7xl font-black italic drop-shadow-lg">E-JUST</h1>
+                    <div class="h-1 w-24 bg-yellow-400 my-6 mx-auto"></div>
+                    <p class="text-xl font-medium">Your smart academic hub</p>
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 p-10 bg-white/60">
+                <h2 class="text-4xl font-black mb-8 text-red-900">Create Account</h2>
+                <form onsubmit="handleSignup(event)" class="space-y-6">
+                    <input type="email" id="email" required placeholder="name@ejust.edu.eg" class="w-full p-4 border-2 border-red-300 rounded-2xl outline-none focus:border-red-900 transition bg-white/80">
+                    <input type="password" required placeholder="Password" class="w-full p-4 border-2 border-red-300 rounded-2xl outline-none focus:border-red-900 transition bg-white/80">
+                    <button type="submit" class="w-full bg-[#8B0000] hover:bg-black text-white font-black py-4 rounded-2xl transition-all transform hover:scale-[1.02] shadow-lg">✨ SIGN UP & EXPLORE ✨</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- CHATBOT -->
+    <div class="chat-widget">
+        <div class="chat-toggle" id="chatToggle">💬</div>
+        <div class="chat-panel" id="chatPanel">
+            <div class="chat-header">🤖 E‑JUST Guide Bot</div>
+            <div class="chat-messages" id="chatMessages"><div class="message bot-msg">Hey! Ask me: “how to select faculty”, “videos”, “rating”, “report” – I’ll help!</div></div>
+            <div class="chat-input-area"><input type="text" id="chatInput" placeholder="Type your question..."><button id="sendChat">Send</button></div>
+        </div>
+    </div>
+
+    <script>
+        function handleSignup(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            if(email.toLowerCase().endsWith('@ejust.edu.eg')) window.location.href = 'faculty.html';
+            else alert("❌ Please use an @ejust.edu.eg email address");
+        }
+        // chatbot
+        (function(){
+            const toggle = document.getElementById('chatToggle'), panel = document.getElementById('chatPanel');
+            const send = document.getElementById('sendChat'), input = document.getElementById('chatInput'), msgDiv = document.getElementById('chatMessages');
+            if(toggle) toggle.onclick = () => panel.style.display = panel.style.display === 'flex' ? 'none' : 'flex';
+            function addMsg(txt, isUser){
+                const d = document.createElement('div');
+                d.className = 'message ' + (isUser ? 'user-msg' : 'bot-msg');
+                d.innerText = txt;
+                msgDiv.appendChild(d);
+                msgDiv.scrollTop = msgDiv.scrollHeight;
+            }
+            function botReply(q){
+                const qq = q.toLowerCase();
+                if(qq.includes('faculty')) return "Choose Engineering, CS, Pharma D or Basic Sciences on the faculty page.";
+                if(qq.includes('video')) return "After picking subject, you'll see YouTube videos with rating stars & report button.";
+                if(qq.includes('rating')) return "Click stars above any video, write a review and submit!";
+                if(qq.includes('report')) return "Click 'Write a Report' under any video – we'll review it.";
+                return "Try: 'faculty', 'year', 'semester', 'videos', 'rating' or 'report'.";
+            }
+            if(send){
+                send.onclick = () => {
+                    const val = input.value.trim();
+                    if(!val) return;
+                    addMsg(val, true);
+                    setTimeout(() => addMsg(botReply(val), false), 100);
+                    input.value = '';
+                };
+                input.onkeypress = (e) => { if(e.key === 'Enter') send.click(); };
+            }
+        })();
+    </script>
+</body>
+</html>

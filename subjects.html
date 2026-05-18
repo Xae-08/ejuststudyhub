@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Subjects - Engineering Year1 </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body{background:linear-gradient(145deg,#fff5ea,#ffe0e0);}
+        .subject-card{transition:0.3s;border:3px solid #8B0000;border-radius:28px;background:rgba(255,255,255,0.8);padding:1.5rem;text-align:center;cursor:pointer;}
+        .subject-card:hover{transform:translateY(-5px);background:#8B0000;color:white;}
+    </style>
+</head>
+<body>
+    <header class="bg-white/80 backdrop-blur-md px-6 py-3 flex justify-between items-center">
+        <div class="flex items-center gap-3"><img src="logo.jpg" class="h-12 rounded-full"><span class="font-black text-red-900">Engineering Y1S1</span></div>
+        <button onclick="localStorage.clear(); window.location.href='index.html'" class="bg-gray-800 text-white px-3 py-1 rounded-full text-sm">⟳ Reset</button>
+    </header>
+    <main class="p-8">
+        <h2 class="text-4xl font-black text-center text-red-900 mb-2">📘 Engineering</h2>
+        <p class="text-center text-gray-600 mb-8">Year 1 · Semester 1</p>
+        <div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto"></div>
+    </main>
+    <script>
+        const subjects = [
+            { code: "MTH111", name: "Calculus I" },
+            { code: "PHY111", name: "Physics I" },
+            { code: "CHM111", name: "Chemistry" },
+            { code: "IME111", name: "Engineering Drawings" },
+            { code: "LRA111", name: "Japanese Language I" },
+            { code: "MTR111", name: "Mechanics" }
+        ];
+        const container = document.getElementById('grid');
+        
+        subjects.forEach(sub => {
+            const card = document.createElement('div');
+            card.className = "subject-card";
+            card.innerHTML = `<div class="text-3xl mb-2">📖</div><div class="text-sm font-mono">${sub.code}</div><div class="text-xl font-black mt-1">${sub.name}</div>`;
+            
+            card.onclick = (function(sCode, sName) {
+                return function() {
+                    console.log("Saving subject:", sCode, sName);
+                    localStorage.setItem('currentSubjectCode', sCode);
+                    localStorage.setItem('currentSubjectName', sName);
+                    
+                    if (localStorage.getItem('currentSubjectCode') === sCode) {
+                        window.location.href = 'videos.html';
+                    } else {
+                        alert("Storage failed. Please try again or use a different browser.");
+                    }
+                };
+            })(sub.code, sub.name);
+            container.appendChild(card);
+        });
+    </script>
+</body>
+</html> 

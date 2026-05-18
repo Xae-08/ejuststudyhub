@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Video Lectures</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body{background:radial-gradient(circle at top right,#fff0e0,#ffd9d9);}
+        .video-card{transition:0.2s;border-radius:2rem;}
+        .star{font-size:28px;cursor:pointer;color:#ccc;transition:0.1s;}
+        .star.active{color:#f5b301;}
+        .review-item{background:rgba(255,255,240,0.8);border-radius:20px;padding:8px;margin-top:6px;}
+        .chat-widget{position:fixed;bottom:24px;right:24px;z-index:1000;}
+        .chat-toggle{background:#8B0000;width:56px;height:56px;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:white;font-size:28px;}
+        .chat-panel{position:absolute;bottom:75px;right:0;width:320px;background:white;border-radius:24px;display:none;flex-direction:column;border:1px solid #8B0000;}
+        .chat-header{background:#8B0000;color:white;padding:12px;font-weight:bold;}
+        .chat-messages{height:300px;overflow-y:auto;padding:12px;background:#f9f9f9;}
+        .chat-input-area{display:flex;}
+        .chat-input-area input{flex:1;padding:12px;}
+        .chat-input-area button{background:#8B0000;color:white;padding:0 16px;}
+        .message{margin-bottom:12px;}.user-msg{text-align:right;color:#2563eb;}.bot-msg{background:#e5e7eb;display:inline-block;padding:6px 12px;border-radius:18px;}
+    </style>
+</head>
+<body>
+    <header class="bg-white/70 backdrop-blur-md px-6 py-3 flex justify-between items-center">
+        <div class="flex items-center gap-3"><img src="logo.jpg" class="h-12 rounded-full"><span class="font-black text-red-900">VIDEO LECTURES</span></div>
+        <div>
+            <button onclick="history.back()" class="text-red-900 font-bold mr-3">← Back</button>
+            <button onclick="window.location.href='subjects.html'" class="bg-red-900 text-white px-3 py-1 rounded-full text-sm">📚 Subjects</button>
+        </div>
+    </header>
+    <main class="p-6 max-w-6xl mx-auto">
+        <h2 id="vTitle" class="text-4xl font-black text-center text-red-900"></h2>
+        <p id="vCode" class="text-center text-gray-600 mb-8"></p>
+        <div id="videoGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-8"></div>
+    </main>
+
+    <script>
+        
+        const videoLibrary = {
+            "MTH111": [
+                { label: "Calculus 1 - Full Course", url: "https://www.youtube.com/watch?v=HfACrKJ_Y2w" },
+                { label: "Limits and Derivatives", url: "https://www.youtube.com/watch?v=riXcZT2ICjA" }
+            ],
+            "PHY111": [
+                { label: "Newton's Laws of Motion", url: "https://www.youtube.com/watch?v=kKKM8Y-u7ds" },
+                { label: "Physics Mechanics Introduction", url: "https://www.youtube.com/watch?v=TkU4duO8N0Q" }
+            ],
+            "CHM111": [
+                { label: "General Chemistry Crash Course", url: "https://www.youtube.com/watch?v=U5H8t9K5zK4" }
+            ],
+            "IME111": [
+                { label: "Engineering Drawings Basics", url: "https://www.youtube.com/watch?v=ht9GwXQMgpo" },
+                { label: "Orthographic Projection", url: "https://www.youtube.com/watch?v=facG-h8HCI0" }
+            ],
+            "LRA111": [
+                { label: "Japanese Hiragana Alphabet", url: "https://www.youtube.com/watch?v=6p9Il_j0zjc" }
+            ],
+            "MTR111": [
+                { label: "Engineering Mechanics - Statics", url: "https://www.youtube.com/watch?v=J3PZSs7K01k" }
+            ]
+        };
+
+        let code = localStorage.getItem('currentSubjectCode');
+        let name = localStorage.getItem('currentSubjectName');
+
+        
+        if (!code) {
+            document.getElementById('vTitle').innerText = "⚠️ No Subject Selected";
+            document.getElementById('vCode').innerText = "Click any subject below";
+            const grid = document.getElementById('videoGrid');
+            grid.innerHTML = `<div class="col-span-full text-center p-8 bg-white/70 rounded-3xl">
+                <p class="text-red-900 font-bold mb-4">Please select a subject:</p>
+                <div class="flex flex-wrap gap-3 justify-center">
+                    ${Object.keys(videoLibrary).map(c => `<button onclick="selectSubject('${c}', '${c}')" class="bg-red-900 text-white px-4 py-2 rounded-full">${c}</button>`).join('')}
+                </div>
+            </div>`;
+            window.selectSubject = function(subCode, subName) {
+                localStorage.setItem('currentSubjectCode', subCode);
+                localStorage.setItem('currentSubjectName', subName);
+                location.reload();
+            };
+        } else {
+            document.getElementById('vTitle').innerText = name || "Lectures";
+            document.getElementById('vCode').innerText = code;
+            const videos = videoLibrary[code] || [{ label: "No videos available", url: "#" }];
+            const grid = document.getElementById('videoGrid');
+
+            function getVideoData(key) {
+                const raw = localStorage.getItem(`vid_${key}`);
+                return raw ? JSON.parse(raw) : { avg: 0, total: 0, reviews: [] };
+            }
+            function saveVideoData(key, data) {
+                localStorage.setItem(`vid_${key}`, JSON.stringify(data));
+            }
+
+            videos.forEach((vid, idx) => {
+                const vidKey = `${code}_${idx}`;
+                let data = getVideoData(vidKey);
+                const card = document.createElement('div');
+                card.className = "video-card bg-white/80 backdrop-blur-sm border-2 border-red-900 p-5 rounded-3xl shadow-xl";
+
+                const videoId = vid.url.split('v=')[1]?.split('&')[0] || "";
+                const thumb = videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : "";
+
+                card.innerHTML = `
+                    <a href="${vid.url}" target="_blank" class="block group">
+                        ${thumb ? `<img src="${thumb}" class="w-full h-44 object-cover rounded-2xl mb-3 group-hover:scale-105 transition">` : `<div class="h-44 bg-gray-200 rounded-2xl flex items-center justify-center text-6xl">🎬</div>`}
+                        <div class="font-black text-xl text-center group-hover:text-red-900">▶ ${vid.label}</div>
+                    </a>
+                    <div class="rating-stars flex justify-center gap-2 mt-4">
+                        ${[1,2,3,4,5].map(s => `<span class="star" data-val="${s}">★</span>`).join('')}
+                    </div>
+                    <div class="text-center text-sm font-semibold mt-1">⭐ Rating: <span class="avg-val">${data.avg.toFixed(1)}</span> (${data.total} votes)</div>
+                    <textarea class="review-input w-full mt-3 p-2 border rounded-xl" placeholder="Write your review..."></textarea>
+                    <div class="flex gap-2 mt-2">
+                        <button class="submit-review bg-red-900 text-white px-4 py-1 rounded-full text-sm">✅ Submit</button>
+                        <button class="report-btn bg-gray-700 text-white px-4 py-1 rounded-full text-sm">📝 Report Issue</button>
+                    </div>
+                    <div class="reviews-list mt-3 space-y-2 max-h-40 overflow-auto"></div>
+                `;
+                grid.appendChild(card);
+
+                const starsDiv = card.querySelector('.rating-stars');
+                const avgSpan = card.querySelector('.avg-val');
+                const reviewsDiv = card.querySelector('.reviews-list');
+                let currentRating = 0;
+
+                function refreshUI() {
+                    const fresh = getVideoData(vidKey);
+                    avgSpan.innerText = fresh.avg.toFixed(1);
+                    reviewsDiv.innerHTML = fresh.reviews.slice().reverse().map(r => `<div class="review-item text-sm">⭐ ${r.rating}/5 — “${r.comment}”</div>`).join('');
+                }
+                refreshUI();
+
+                function updateStars(container, val) {
+                    container.querySelectorAll('.star').forEach((s, i) => {
+                        if (i < val) s.classList.add('active');
+                        else s.classList.remove('active');
+                    });
+                }
+
+                starsDiv.querySelectorAll('.star').forEach(star => {
+                    star.addEventListener('click', () => {
+                        currentRating = parseInt(star.dataset.val);
+                        updateStars(starsDiv, currentRating);
+                    });
+                    star.addEventListener('mouseenter', () => updateStars(starsDiv, parseInt(star.dataset.val)));
+                    star.addEventListener('mouseleave', () => updateStars(starsDiv, currentRating));
+                });
+
+                card.querySelector('.submit-review').onclick = () => {
+                    const reviewText = card.querySelector('.review-input').value.trim();
+                    if (currentRating === 0) return alert("Click a star rating first!");
+                    if (!reviewText) return alert("Write a review.");
+                    let d = getVideoData(vidKey);
+                    let totalSum = d.avg * d.total;
+                    d.total += 1;
+                    totalSum += currentRating;
+                    d.avg = totalSum / d.total;
+                    d.reviews.push({ rating: currentRating, comment: reviewText, date: new Date().toLocaleString() });
+                    saveVideoData(vidKey, d);
+                    refreshUI();
+                    card.querySelector('.review-input').value = '';
+                    currentRating = 0;
+                    updateStars(starsDiv, 0);
+                    alert("Review & rating saved!");
+                };
+
+                card.querySelector('.report-btn').onclick = () => {
+                    let issue = prompt("Describe the problem (wrong link, broken video, etc.):");
+                    if (issue && issue.trim()) {
+                        let reports = JSON.parse(localStorage.getItem(`reports_${vidKey}`) || '[]');
+                        reports.push({ issue, time: new Date().toISOString() });
+                        localStorage.setItem(`reports_${vidKey}`, JSON.stringify(reports));
+                        alert("Report sent to admins. Thank you!");
+                    }
+                };
+            });
+        }
+    </script>
+
+    
+    <div class="chat-widget">
+        <div class="chat-toggle" id="chatToggle">💬</div>
+        <div class="chat-panel" id="chatPanel">
+            <div class="chat-header">🤖 Video Assistant</div>
+            <div id="chatMessages" class="chat-messages"><div class="message bot-msg">Rate videos, write reviews, or report issues!</div></div>
+            <div class="chat-input-area"><input id="chatInput" placeholder="Ask..."><button id="sendChat">Send</button></div>
+        </div>
+    </div>
+    <script>
+        (function(){
+            const t = document.getElementById('chatToggle');
+            const p = document.getElementById('chatPanel');
+            const s = document.getElementById('sendChat');
+            const i = document.getElementById('chatInput');
+            const m = document.getElementById('chatMessages');
+            if(t) t.onclick = () => p.style.display = p.style.display === 'flex' ? 'none' : 'flex';
+            function add(txt, isUser){
+                const d = document.createElement('div');
+                d.className = 'message ' + (isUser ? 'user-msg' : 'bot-msg');
+                d.innerText = txt;
+                m.appendChild(d);
+                m.scrollTop = m.scrollHeight;
+            }
+            function botReply(q){
+                const qq = q.toLowerCase();
+                if(qq.includes('rating')) return "Click stars above any video, then write a review!";
+                if(qq.includes('report')) return "Use the 'Report Issue' button – we'll check it.";
+                return "Watch videos, rate them with stars, leave reviews, and report problems if any.";
+            }
+            if(s){
+                s.onclick = () => {
+                    const val = i.value.trim();
+                    if(!val) return;
+                    add(val, true);
+                    setTimeout(() => add(botReply(val), false), 100);
+                    i.value = '';
+                };
+                i.onkeypress = e => { if(e.key === 'Enter') s.click(); };
+            }
+        })();
+    </script>
+</body>
+</html>

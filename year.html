@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Academic Year | E-JUST</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body{background: radial-gradient(circle at 10% 30%, #fff3e6, #ffdede);}
+        .year-btn{transition:0.2s;cursor:pointer;}
+        .year-btn:hover{transform:scale(1.08);background:#8B0000;color:white;}
+        .chat-widget{position:fixed;bottom:24px;right:24px;z-index:1000;}
+        .chat-toggle{background:#8B0000;width:56px;height:56px;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:white;font-size:28px;}
+        .chat-panel{position:absolute;bottom:70px;right:0;width:320px;background:white;border-radius:24px;display:none;flex-direction:column;border:1px solid #8B0000;}
+        .chat-header{background:#8B0000;color:white;padding:12px;}
+        .chat-messages{height:300px;overflow-y:auto;padding:12px;background:#f9f9f9;}
+        .chat-input-area{display:flex;}
+        .chat-input-area input{flex:1;padding:12px;}
+        .chat-input-area button{background:#8B0000;color:white;padding:0 16px;}
+        .message{margin-bottom:12px;}.user-msg{text-align:right;}.bot-msg{background:#e5e7eb;display:inline-block;padding:6px 12px;border-radius:18px;}
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+    <header class="bg-white/70 backdrop-blur-md px-6 py-3 flex justify-between items-center shadow">
+        <div><img src="logo.jpg" class="h-12"></div>
+        <div><button onclick="history.back()" class="text-red-900 font-bold text-lg mr-3">← BACK</button><button onclick="localStorage.clear(); window.location.href='index.html'" class="text-xs bg-gray-800 text-white px-3 py-1 rounded-full">⟳ Reset</button></div>
+    </header>
+    <main class="flex-1 flex flex-col items-center justify-center p-6">
+        <h2 class="text-5xl font-black text-red-900 mb-8">📅 Choose Year</h2>
+        <div class="flex gap-5 mb-10 flex-wrap justify-center">
+            <div onclick="setYear('1',this)" class="year-btn w-24 h-24 border-4 border-red-900 rounded-2xl flex items-center justify-center font-black text-3xl bg-white/60">1</div>
+            <div onclick="setYear('2',this)" class="year-btn w-24 h-24 border-4 border-red-900 rounded-2xl flex items-center justify-center font-black text-3xl bg-white/60">2</div>
+            <div onclick="setYear('3',this)" class="year-btn w-24 h-24 border-4 border-red-900 rounded-2xl flex items-center justify-center font-black text-3xl bg-white/60">3</div>
+            <div onclick="setYear('4',this)" class="year-btn w-24 h-24 border-4 border-red-900 rounded-2xl flex items-center justify-center font-black text-3xl bg-white/60">4</div>
+        </div>
+        <select id="semSelect" onchange="goToSubjects()" disabled class="p-4 border-4 border-red-900 rounded-xl font-bold text-xl bg-white opacity-60 transition-all">
+            <option value="">📌 Select Semester</option>
+            <option value="1">📘 Semester 1</option>
+            <option value="2">📙 Semester 2</option>
+        </select>
+        <p id="hint" class="mt-6 text-gray-600 italic"></p>
+    </main>
+    <script>
+        
+        if (!localStorage.getItem('selectedFaculty')) {
+            alert("⚠️ No faculty selected. Redirecting to faculty page.");
+            window.location.href = 'faculty.html';
+        }
+        let selectedYear = null;
+        function setYear(year, el){
+            selectedYear = year;
+            document.querySelectorAll('.year-btn').forEach(btn => btn.classList.remove('bg-red-900','text-white','shadow-xl'));
+            el.classList.add('bg-red-900','text-white','shadow-xl');
+            const sem = document.getElementById('semSelect');
+            sem.disabled = false;
+            sem.classList.remove('opacity-60');
+            sem.classList.add('opacity-100');
+            document.getElementById('hint').innerHTML = `✅ Year ${year} selected → now choose semester`;
+        }
+        function goToSubjects(){
+            const sem = document.getElementById('semSelect').value;
+            if(selectedYear && sem){
+                localStorage.setItem('userYear', selectedYear);
+                localStorage.setItem('userSem', sem);
+                console.log("Saved year/sem:", selectedYear, sem);
+                window.location.href = 'subjects.html';
+            } else {
+                alert("⚠️ Please select both a Year and a Semester");
+            }
+        }
+    </script>
+ 
+    <div class="chat-widget"><div class="chat-toggle" id="chatToggle">💬</div><div class="chat-panel" id="chatPanel"><div class="chat-header">🤖 Year Guide</div><div id="chatMessages" class="chat-messages"><div class="message bot-msg">Pick your year and semester. I'll guide you!</div></div><div class="chat-input-area"><input id="chatInput"><button id="sendChat">Send</button></div></div></div>
+    <script>(function(){let t=document.getElementById('chatToggle'),p=document.getElementById('chatPanel'),s=document.getElementById('sendChat'),i=document.getElementById('chatInput'),m=document.getElementById('chatMessages');if(t)t.onclick=()=>{p.style.display=p.style.display==='flex'?'none':'flex';};function add(txt,isUser){let d=document.createElement('div');d.className='message '+(isUser?'user-msg':'bot-msg');d.innerText=txt;m.appendChild(d);m.scrollTop=m.scrollHeight;}function r(q){let l=q.toLowerCase();if(l.includes('year'))return"Click on year numbers 1-4, then select semester.";return"Select year & semester to see subjects.";}if(s){s.onclick=()=>{let v=i.value.trim();if(!v)return;add(v,true);setTimeout(()=>add(r(v),false),100);i.value='';};i.onkeypress=e=>{if(e.key==='Enter')s.click();};}})();</script>
+</body>
+</html>
